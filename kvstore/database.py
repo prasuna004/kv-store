@@ -1,5 +1,4 @@
-"""The database engine: command handling, transactions and expiration.
-"""
+"""The database engine: command handling, transactions and expiration."""
 
 from __future__ import annotations
 

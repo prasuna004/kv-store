@@ -6,7 +6,6 @@ from collections.abc import Iterator
 
 
 class Entry:
-
     __slots__ = ("key", "value", "expires_at")
 
     def __init__(self, key: str, value: object, expires_at: int | None = None) -> None:
