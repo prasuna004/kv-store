@@ -1,0 +1,13 @@
+[project]
+name = "kvstore"
+version = "1.0.0"
+description = "A simple persistent key-value store with an append-only log"
+requires-python = ">=3.10"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, isort, naming, bugbear, pyupgrade, simplify
+select = ["E", "W", "F", "I", "N", "B", "UP", "SIM"]
