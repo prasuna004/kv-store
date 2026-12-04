@@ -1,9 +1,4 @@
-"""Command-line interface: read commands on STDIN, write replies on STDOUT.
-
-Each command produces at least one line of output, and STDOUT is flushed
-after every reply so programs piping commands in (like Gradebot) see the
-answer immediately. A ``> `` prompt is shown only in an interactive terminal.
-"""
+"""Command-line interface: read commands on STDIN, write replies on STDOUT."""
 
 from __future__ import annotations
 

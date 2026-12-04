@@ -1,14 +1,4 @@
-"""Turns a raw input line into a list of tokens.
-
-Tokens are separated by whitespace. A token may be wrapped in double or single
-quotes to include spaces or to express an empty string, e.g.::
-
-    SET greeting "hello world"   ->  ["SET", "greeting", "hello world"]
-    RANGE "" c                   ->  ["RANGE", "", "c"]
-
-Inside quotes a backslash escapes the next character. A quote that appears in
-the middle of a word (``don't``) is treated as an ordinary character.
-"""
+"""Turns a raw input line into a list of tokens."""
 
 from __future__ import annotations
 

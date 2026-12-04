@@ -1,18 +1,4 @@
-"""Append-only persistence for the key-value store.
-
-Every mutation is written to ``data.db`` as one line of JSON, e.g.::
-
-    ["SET", "name", "Ada"]
-    ["PEXPIREAT", "name", 1765000000000]
-    ["DEL", "name"]
-
-The file is only ever appended to, never rewritten. On startup the log is
-replayed from top to bottom to rebuild the in-memory index, so the final state
-is exactly the state that existed when the program last ran.
-
-Each append is flushed and ``fsync``-ed before the command returns, so a
-crash (or ``kill -9``) right after a reply still keeps the write.
-"""
+"""Append-only persistence for the key-value store."""
 
 from __future__ import annotations
 
@@ -33,11 +19,7 @@ class AppendLog:
         self._repair_torn_tail()
 
     def _repair_torn_tail(self) -> None:
-        """Make sure the file ends with a newline.
-
-        If the program crashed in the middle of writing a line, the next append
-        would otherwise be glued onto the broken line and both would be lost.
-        """
+        """Make sure the file ends with a newline."""
         size = os.path.getsize(self.path)
         if size == 0:
             return
@@ -48,11 +30,6 @@ class AppendLog:
                 self._file.flush()
 
     def replay(self) -> Iterator[Record]:
-        """Yield every valid record in the log, oldest first.
-
-        Lines that can't be parsed (e.g. a half-written line from a crash) are
-        skipped instead of aborting startup.
-        """
         with open(self.path, encoding="utf-8") as handle:
             for line in handle:
                 line = line.strip()

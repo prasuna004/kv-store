@@ -1,19 +1,4 @@
-"""In-memory index for the key-value store.
-
-The assignment forbids using the language's built-in dictionary/map types for
-the index, so this module implements its own structure: a **sorted array**
-of entries searched with a hand-written binary search.
-
-Why a sorted array?
-  * GET / EXISTS / DEL lookups are O(log n) thanks to binary search.
-  * Keys are kept in lexicographic order, which makes RANGE queries trivial:
-    find the first key >= start and walk forward until a key > end.
-  * Inserts are O(n) (elements shift to make room), which is perfectly fine
-    for a teaching-sized database.
-
-"Last write wins" is enforced by ``put``: if a key already exists its entry is
-updated in place instead of a second entry being added.
-"""
+"""In-memory index for the key-value store."""
 
 from __future__ import annotations
 
@@ -21,16 +6,6 @@ from collections.abc import Iterator
 
 
 class Entry:
-    """One key in the index.
-
-    ``value`` is one of:
-      * ``str``          -- a plain string (SET/GET, INCR/DECR)
-      * ``list[str]``    -- a list (LPUSH/RPUSH/LRANGE/LPOP)
-      * ``SortedIndex``  -- a hash; field -> value (HSET/HGET/HGETALL)
-
-    ``expires_at`` is an absolute Unix time in milliseconds, or ``None`` if
-    the key never expires.
-    """
 
     __slots__ = ("key", "value", "expires_at")
 
@@ -57,11 +32,7 @@ class SortedIndex:
 
     # ----------------------------------------------------------------- search
     def _search(self, key: str) -> tuple[int, bool]:
-        """Binary search for ``key``.
-
-        Returns ``(position, found)``. When ``found`` is False, ``position``
-        is where the key would have to be inserted to keep the array sorted.
-        """
+        """Binary search for ``key``."""
         low, high = 0, len(self._entries)
         while low < high:
             mid = (low + high) // 2

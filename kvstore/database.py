@@ -1,28 +1,4 @@
 """The database engine: command handling, transactions and expiration.
-
-How a write flows through the system
-------------------------------------
-1. A command handler (e.g. ``_cmd_set``) validates its arguments.
-2. It builds a *log record* such as ``["SET", key, value]`` and calls
-   ``_write(record)``.
-3. ``_write`` applies the record to the in-memory index with
-   ``apply_record`` and appends it to ``data.db``.
-
-On startup the exact same ``apply_record`` function replays every record in
-``data.db``, so the live path and the recovery path can never disagree.
-
-Transactions
-------------
-``BEGIN`` takes a private copy of the index. Commands inside the transaction
-read from and write to that copy (so you can read your own writes) and their
-log records are buffered in memory. ``COMMIT`` writes the whole buffer to disk
-in one append and swaps the copy in; ``ABORT`` just throws the copy away.
-
-Expiration
-----------
-Keys store an absolute expiry time in milliseconds. Expiry is *lazy*: when a
-command touches an expired key it is deleted on the spot (and, like Redis
-does for its AOF, a ``DEL`` is appended to the log so replay stays consistent).
 """
 
 from __future__ import annotations
@@ -50,12 +26,6 @@ class ExitRequested(Exception):  # noqa: N818 - it's a signal, not an error
 # Applying log records to an index (shared by live writes and replay)
 # --------------------------------------------------------------------------
 def apply_record(index: SortedIndex, record: Record) -> None:
-    """Apply one log record to ``index``.
-
-    Records were validated before they were written, but replay is defensive
-    anyway: a record that no longer makes sense is ignored rather than
-    crashing startup.
-    """
     op, args = record[0], record[1:]
 
     if op == "SET" and len(args) == 2:
